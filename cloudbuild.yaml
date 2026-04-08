@@ -1,0 +1,54 @@
+# cloudbuild.yaml
+# ----------------
+# Google Cloud Build CI/CD pipeline.
+# When you push to GitHub (connected to Cloud Build), this runs automatically:
+#   1. Builds the Docker image
+#   2. Pushes it to Google Artifact Registry
+#   3. Deploys it to Cloud Run
+#
+# To connect: Cloud Console → Cloud Build → Triggers → Connect Repository
+
+steps:
+
+  # Step 1: Build the Docker image and tag it with the git commit SHA
+  # This means every deploy is traceable to a specific commit
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/smartdesk/api:$COMMIT_SHA'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/smartdesk/api:latest'
+      - '.'
+
+  # Step 2: Push both tags to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '--all-tags'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/smartdesk/api'
+
+  # Step 3: Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'smartdesk-api'
+      - '--image=us-central1-docker.pkg.dev/$PROJECT_ID/smartdesk/api:$COMMIT_SHA'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'          # Public API — remove for private
+      - '--memory=512Mi'
+      - '--cpu=1'
+      - '--min-instances=0'               # Scale to zero when idle (saves cost)
+      - '--max-instances=10'
+      - '--set-secrets=GEMINI_API_KEY=GEMINI_API_KEY:latest'  # From Secret Manager
+
+# The final image that ends up in the registry
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/smartdesk/api:$COMMIT_SHA'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/smartdesk/api:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
