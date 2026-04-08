@@ -1,0 +1,40 @@
+.env
+.env.local
+.env.*
+.env.example
+
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE/editor
+.vscode/
+.idea/
+
+# Databases / runtime files
+smartdesk.db
+chroma_data/
+*.sqlite3
+*.db
+
+# OS
+.DS_Store
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Test caches
+.pytest_cache/
+.coverage
+
+# Common secret file names
+credentials.json
+service-account.json
+gcp-sa-key.json
+*-key.json
