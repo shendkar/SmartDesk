@@ -74,3 +74,5 @@ smartdesk/
 ├── Dockerfile
 └── cloudbuild.yaml       # GCP Cloud Run deployment
 ```
+## 🌐 Live Deployment  
+🚀 SmartDesk is live here: https://smartdesk-api-98695604750.us-central1.run.app/
